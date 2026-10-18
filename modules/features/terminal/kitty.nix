@@ -1,5 +1,5 @@
 {...}: {
-  flake.nixosModules.kitty = {
+  flake.nixosModules.kitty = {pkgs, ...}: {
     home-manager.users.leo.programs.kitty = {
       enable = true;
 
@@ -12,14 +12,14 @@
         font_size = "11.0";
         line_height = "1.3";
 
-        # cursor (Noctalia will overwrite these colors)
+        # cursor (matugen overwrites these colors)
         cursor = "#81a1c1";
         cursor_text_color = "#1e1e30";
         cursor_shape = "block";
         cursor_beam_thickness = "1.5";
         cursor_blink_interval = "0.5";
 
-        # window and tab appearance (Noctalia will overwrite these colors)
+        # window and tab appearance (matugen overwrites these colors)
         window_padding_width = 10;
         window_margin_width = 0;
         tab_bar_edge = "bottom";
@@ -45,7 +45,18 @@
       };
 
       extraConfig = ''
-        include ~/.config/kitty/themes/noctalia.conf
+        include ~/.config/kitty/themes/matugen.conf
+      '';
+    };
+
+    home-manager.users.leo.xdg.configFile = {
+      "matugen/templates/kitty.conf".source = ./kitty/matugen.conf;
+      "matugen/config.toml".text = ''
+
+        [templates.kitty]
+        input_path = '/home/leo/.config/matugen/templates/kitty.conf'
+        output_path = '/home/leo/.config/kitty/themes/matugen.conf'
+        post_hook = '${pkgs.procps}/bin/pkill -USR1 -x kitty || true'
       '';
     };
   };

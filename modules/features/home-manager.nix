@@ -6,7 +6,7 @@
 
     home-manager.useGlobalPkgs = true;
     home-manager.useUserPackages = true;
-    home-manager.backupFileExtension = "backup";
+    home-manager.backupFileExtension = "hm-backup";
 
     home-manager.users.leo = {
       # TODO: maybe change this once on bare metal

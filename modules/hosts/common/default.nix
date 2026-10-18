@@ -9,7 +9,14 @@
       self.nixosModules.fonts
       self.nixosModules.keyboard
       self.nixosModules.mango
-      self.nixosModules.noctalia
+      self.nixosModules.matugen
+      self.nixosModules.wallpaper
+      self.nixosModules.waybar
+      self.nixosModules.rofi
+      self.nixosModules.notifications
+      self.nixosModules.lock
+      self.nixosModules.screenshot
+      self.nixosModules.audio
       self.nixosModules.display-manager
       self.nixosModules.git
       self.nixosModules.ssh

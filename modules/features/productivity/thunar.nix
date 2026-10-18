@@ -34,36 +34,30 @@
         };
       };
 
-      # Noctalia v5 *user templates* live in [theme.templates.user.<id>] inside
-      # any *.toml under ~/.config/noctalia/ (all such files are merged
-      # alphabetically -- this is the documented, dotfiles-friendly way to add
-      # one, distinct from the old v4 `user-templates.toml` / [templates.*]
-      # schema, which v5 never reads). Relative input_path/output_path resolve
-      # against ~/.config/noctalia; for a user template {{ config_dir }} in
-      # post_hook is also ~/.config/noctalia -- hence the full relative path
-      # below rather than a bare "apply.sh".
-      xdg.configFile."noctalia/papirus-icons-user-template.toml".text = ''
-        [theme.templates.user.papirus-icons]
-        input_path = "templates/papirus-icons/colors"
-        output_path = "templates/papirus-icons/colors-final"
-        post_hook = "bash '{{ config_dir }}/templates/papirus-icons/apply.sh'"
+      # Papirus folder colour follows the wallpaper: matugen renders the source
+      # colour into `colors-final` and then runs apply.sh (nearest Papirus colour).
+      xdg.configFile."matugen/config.toml".text = ''
+
+        [templates.papirus-icons]
+        input_path = '/home/leo/.config/matugen/templates/papirus-icons/colors'
+        output_path = '/home/leo/.config/matugen/templates/papirus-icons/colors-final'
+        post_hook = 'bash /home/leo/.config/matugen/templates/papirus-icons/apply.sh'
       '';
 
       # The input template: just the live accent hex. apply.sh below carries
       # its own closest-color table, so nothing else needs to be in here.
-      xdg.configFile."noctalia/templates/papirus-icons/colors".text = ''
-        {{ colors.source_color.default.hex }}
+      xdg.configFile."matugen/templates/papirus-icons/colors".text = ''
+        {{colors.source_color.default.hex}}
       '';
 
-      # Runs on every theme change once Noctalia writes a new colors-final.
-      xdg.configFile."noctalia/templates/papirus-icons/apply.sh" = {
+      xdg.configFile."matugen/templates/papirus-icons/apply.sh" = {
         executable = true;
         text = ''
           #!/usr/bin/env bash
           set -euo pipefail
           export PATH="${pkgs.papirus-folders}/bin:${pkgs.gtk3}/bin:${pkgs.coreutils}/bin:${pkgs.gnugrep}/bin:$PATH"
 
-          LIVE_COLORS="/home/leo/.config/noctalia/templates/papirus-icons/colors-final"
+          LIVE_COLORS="/home/leo/.config/matugen/templates/papirus-icons/colors-final"
           HEX_COLOR=$(grep -oE '#[0-9a-fA-F]{6}' "$LIVE_COLORS" 2>/dev/null | head -n 1 || true)
           [ -z "$HEX_COLOR" ] && HEX_COLOR="#ee923a" # orange fallback
 
@@ -94,7 +88,7 @@
             fi
           done
 
-          echo "Noctalia Hex $HEX_COLOR mapped to Papirus-Dark variant: $MATCHING_COLOR"
+          echo "Matugen hex $HEX_COLOR mapped to Papirus-Dark variant: $MATCHING_COLOR"
           papirus-folders -C "$MATCHING_COLOR" --theme Papirus-Dark
           gtk-update-icon-cache -f -t "/home/leo/.local/share/icons/Papirus-Dark" || true
         '';

@@ -1,18 +1,26 @@
 {...}: {
-  flake.nixosModules.zathura = {
-    config,
-    pkgs,
-    ...
-  }: {
+  flake.nixosModules.zathura = {pkgs, ...}: {
     home-manager.users.leo = {
       home.packages = with pkgs; [
         zathura
         xdotool
       ];
 
-      # Explicitly use the nested Home Manager lib evaluation path
-      home.file.".config/zathura/zathurarc".source =
-        config.home-manager.users.leo.lib.file.mkOutOfStoreSymlink "/home/leo/.config/zathura/noctaliarc";
+      xdg.configFile = {
+        # Colours are rendered by matugen into ~/.config/zathura/matugen-colors
+        "zathura/zathurarc".text = ''
+          include matugen-colors
+          set recolor true
+        '';
+
+        "matugen/templates/zathura".source = ./zathura/matugen-colors;
+        "matugen/config.toml".text = ''
+
+          [templates.zathura]
+          input_path = '/home/leo/.config/matugen/templates/zathura'
+          output_path = '/home/leo/.config/zathura/matugen-colors'
+        '';
+      };
     };
   };
 }

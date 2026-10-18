@@ -3,7 +3,7 @@
     vim.theme.enable = false;
     vim.startPlugins = [pkgs.vimPlugins.base16-nvim];
 
-    vim.luaConfigRC.noctalia-matugen = ''
+    vim.luaConfigRC.matugen = ''
       local home = os.getenv("HOME")
       if home then
         local matugen_path = home .. "/.config/nvim/lua/matugen.lua"
@@ -23,7 +23,7 @@
           if success and type(matugen_mod) == "table" and matugen_mod.setup then
             matugen_mod.setup()
           elseif not success then
-            print("Noctalia-Matugen Initialisierungs-Fehler: " .. tostring(matugen_mod))
+            print("Matugen Initialisierungs-Fehler: " .. tostring(matugen_mod))
           end
         end
       end
@@ -31,38 +31,39 @@
   };
 
   home-manager.users.leo = {
-    home.file = {
-      ".config/noctalia/user-templates.toml".text = ''
-        [templates.nvim-base16]
-        input_path = "~/.config/nvim/lua/matugen-template.lua"
-        output_path = "~/.config/nvim/lua/matugen.lua"
-        post_hook = 'pkill -SIGUSR1 nvim'
-      '';
+    xdg.configFile."matugen/config.toml".text = ''
 
+      [templates.nvim-base16]
+      input_path = '/home/leo/.config/nvim/lua/matugen-template.lua'
+      output_path = '/home/leo/.config/nvim/lua/matugen.lua'
+      post_hook = '${pkgs.procps}/bin/pkill -SIGUSR1 -x nvim || true'
+    '';
+
+    home.file = {
       ".config/nvim/lua/matugen-template.lua".text = ''
         local M = {}
 
         function M.setup()
           require('base16-colorscheme').setup {
             -- Background tones
-            base00 = '${"{"}colors.surface.default.hex}}',
-            base01 = '${"{"}colors.surface_container.default.hex}}',
-            base02 = '${"{"}colors.surface_container_high.default.hex}}',
-            base03 = '${"{"}colors.outline.default.hex}}',
+            base00 = '{{colors.surface.default.hex}}',
+            base01 = '{{colors.surface_container.default.hex}}',
+            base02 = '{{colors.surface_container_high.default.hex}}',
+            base03 = '{{colors.outline.default.hex}}',
             -- Foreground tones
-            base04 = '${"{"}colors.on_surface_variant.default.hex}}',
-            base05 = '${"{"}colors.on_surface.default.hex}}',
-            base06 = '${"{"}colors.on_surface.default.hex}}',
-            base07 = '${"{"}colors.on_background.default.hex}}',
+            base04 = '{{colors.on_surface_variant.default.hex}}',
+            base05 = '{{colors.on_surface.default.hex}}',
+            base06 = '{{colors.on_surface.default.hex}}',
+            base07 = '{{colors.on_background.default.hex}}',
             -- Accent colors
-            base08 = '${"{"}colors.error.default.hex}}',
-            base09 = '${"{"}colors.tertiary.default.hex}}',
-            base0A = '${"{"}colors.secondary.default.hex}}',
-            base0B = '${"{"}colors.primary.default.hex}}',
-            base0C = '${"{"}colors.tertiary_fixed_dim.default.hex}}',
-            base0D = '${"{"}colors.primary_fixed_dim.default.hex}}',
-            base0E = '${"{"}colors.secondary_fixed_dim.default.hex}}',
-            base0F = '${"{"}colors.error_container.default.hex}}',
+            base08 = '{{colors.error.default.hex}}',
+            base09 = '{{colors.tertiary.default.hex}}',
+            base0A = '{{colors.secondary.default.hex}}',
+            base0B = '{{colors.primary.default.hex}}',
+            base0C = '{{colors.tertiary_fixed_dim.default.hex}}',
+            base0D = '{{colors.primary_fixed_dim.default.hex}}',
+            base0E = '{{colors.secondary_fixed_dim.default.hex}}',
+            base0F = '{{colors.error_container.default.hex}}',
           }
         end
 

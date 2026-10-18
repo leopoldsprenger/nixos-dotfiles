@@ -1,0 +1,105 @@
+/* Colours come from matugen (shared named-colour list, see theme/matugen.nix). */
+@import "matugen.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono NF", monospace;
+    font-size: 13px;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+window#waybar {
+    background: transparent;
+    color: @on_surface;
+}
+
+/* Capsules */
+#custom-launcher,
+#memory,
+#cpu,
+#workspaces,
+#mpris,
+#network,
+#bluetooth,
+#pulseaudio,
+#backlight,
+#battery,
+#clock,
+#custom-stride,
+#custom-notification {
+    background: alpha(@surface, 0.85);
+    color: @on_surface;
+    padding: 0 12px;
+    margin: 2px 5px;
+    border: 1px solid alpha(@outline, 0.35);
+}
+
+#custom-launcher {
+    color: @primary;
+    font-size: 16px;
+    padding: 0 14px;
+}
+
+#cpu { color: @on_surface; }
+#memory { color: @on_surface; }
+
+/* Workspaces: dots, the active one becomes a pill */
+#workspaces {
+    padding: 0 6px;
+}
+
+#workspaces button {
+    padding: 0;
+    margin: 0 4px;
+    min-width: 8px;
+    min-height: 8px;
+    font-size: 1px;
+    border-radius: 99px;
+    background: alpha(@on_surface, 0.25);
+    background-image: none;
+    color: transparent;
+}
+
+#workspaces button.hidden {
+    background: alpha(@on_surface, 0.25);
+}
+
+#workspaces button:not(.hidden) {
+    background: alpha(@on_surface, 0.6);
+}
+
+#workspaces button.active {
+    min-width: 22px;
+    background: @primary;
+}
+
+#workspaces button.urgent {
+    background: @error;
+}
+
+#mpris.paused { color: @on_surface_variant; }
+
+#network.disconnected,
+#bluetooth.off,
+#bluetooth.disabled,
+#pulseaudio.muted {
+    color: @on_surface_variant;
+}
+
+#battery.warning { color: @secondary; }
+#battery.critical:not(.charging) { color: @error; }
+#battery.charging { color: @primary; }
+
+#custom-stride { color: @primary; }
+
+tooltip {
+    background: @surface_container;
+    border: 1px solid @outline_variant;
+    border-radius: 10px;
+    color: @on_surface;
+}
+
+tooltip label { color: @on_surface; }

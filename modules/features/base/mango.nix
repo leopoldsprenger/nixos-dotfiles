@@ -9,7 +9,12 @@
     config,
     ...
   }: let
-    noctalia = self.packages.${pkgs.stdenv.hostPlatform.system}.noctaliaConfig;
+    p = self.packages.${pkgs.stdenv.hostPlatform.system};
+    rofi = lib.getExe' p.rofi "rofi";
+    stride = lib.getExe config.programs.stride.package;
+    polkitAgent = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+    osd = "${pkgs.swayosd}/bin/swayosd-client";
+    kitty = "env LIBGL_ALWAYS_SOFTWARE=1 ${lib.getExe pkgs.kitty}";
 
     rawMangoConfigText = ''
       # --- Input ---
@@ -38,6 +43,7 @@
 
       # Blur settings
       blur=1
+      blur_layer=1
       blur_optimized=1
       blur_params_num_passes=6
       blur_params_radius=3
@@ -62,40 +68,75 @@
       # Terminals & editors
       windowrule=focused_opacity:0.75,unfocused_opacity:0.75,appid:kitty
 
-      # Noctalia UI
-      windowrule=isfloating:1,focused_opacity:0.75,unfocused_opacity:0.75,isnoborder:0,width:1080,height:920,appid:dev\.noctalia\.Noctalia
+      # Floating helper windows (network TUI, bluetooth, volume mixer)
+      windowrule=isfloating:1,width:900,height:560,appid:^float-tui$
+      windowrule=isfloating:1,width:700,height:480,appid:.*blueman.*
+      windowrule=isfloating:1,width:800,height:520,appid:.*pavucontrol.*
 
       windowrule=isfloating:1,appid:^stride-quick-capture$
 
+      # --- Layer rules (bar, launcher, notifications, wallpaper) ---
+      layerrule=noblur:1,noshadow:1,layer_name:awww-daemon
+      layerrule=noanim:1,noblur:1,layer_name:selection
+      layerrule=noanim:1,layer_name:swaync.*
+      layerrule=noanim:1,layer_name:swayosd
+
       # --- Startup ---
 
-      # Noctalia is started by Mango.
-      exec-once=${lib.getExe noctalia}
+      # Wallpaper daemon first; `wallpaper restore` re-applies the last wallpaper
+      # and renders the matugen theme *before* the themed shell parts start,
+      # so nothing races with the theme hooks.
+      exec-once=${pkgs.awww}/bin/awww-daemon
+      exec-once=${p.wallpaper}/bin/wallpaper restore; ${pkgs.swaynotificationcenter}/bin/swaync & ${pkgs.swayosd}/bin/swayosd-server & exec ${pkgs.waybar}/bin/waybar
+
+      # Clipboard history, polkit agent, idle lock
+      exec-once=${pkgs.wl-clipboard}/bin/wl-paste --type text --watch ${pkgs.cliphist}/bin/cliphist store
+      exec-once=${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist store
+      exec-once=${polkitAgent}
+      exec-once=${pkgs.swayidle}/bin/swayidle -w timeout 600 '${pkgs.swaylock-effects}/bin/swaylock -f' before-sleep '${pkgs.swaylock-effects}/bin/swaylock -f'
 
       # Fcitx5 is started by the NixOS input-method module.
       # Do not start pkgs.fcitx5 manually here.
 
       # --- Keybinds ---
 
-      bind=SUPER,Q,spawn_shell,LIBGL_ALWAYS_SOFTWARE=1 ${lib.getExe pkgs.kitty}
+      bind=SUPER,Q,spawn_shell,${kitty}
       bind=SUPER,W,killclient
-      bind=SUPER,Space,spawn,${lib.getExe noctalia} msg panel-toggle launcher
+      bind=SUPER,Space,spawn,${rofi} -show drun
+      bind=SUPER,period,spawn,${rofi} -show emoji
+      bind=SUPER,equal,spawn,${rofi} -show calc
       bind=SUPER,B,spawn,${lib.getExe pkgs.firefox}
-      bind=SUPER,E,spawn_shell,LIBGL_ALWAYS_SOFTWARE=1 ${lib.getExe pkgs.kitty} -- yazi
-      bind=SUPER,T,spawn,${lib.getExe config.programs.stride.package} --gui
-      bind=SUPER+SHIFT,T,spawn,${lib.getExe config.programs.stride.package} --quick-capture
+      bind=SUPER,E,spawn_shell,${kitty} -- yazi
+      bind=SUPER,T,spawn,${stride} --gui
+      bind=SUPER+SHIFT,T,spawn,${stride} --quick-capture
 
-      bind=SUPER,M,spawn,${lib.getExe noctalia} msg panel-toggle wallpaper
-      bind=SUPER+SHIFT,M,spawn,${lib.getExe noctalia} msg panel-toggle noctalia/wallhaven:browser
-      bind=SUPER,comma,spawn,${lib.getExe noctalia} msg settings-open
-      bind=SUPER,P,spawn,${lib.getExe noctalia} msg panel-toggle session
-      bind=SUPER,L,spawn,${lib.getExe noctalia} msg session lock
+      # Wallpaper: pick (thumbnails) / wallhaven browser / next / random
+      bind=SUPER,M,spawn,${p.wallpaper}/bin/wallpaper pick
+      bind=SUPER+SHIFT,M,spawn,${p.wallhaven}/bin/wallhaven
+      bind=SUPER,comma,spawn,${p.wallpaper}/bin/wallpaper next
+      bind=SUPER+SHIFT,comma,spawn,${p.wallpaper}/bin/wallpaper random
 
-      bind=SUPER+SHIFT,C,spawn,${lib.getExe noctalia} msg panel-toggle clipboard
-      bind=SUPER,F,spawn,${lib.getExe noctalia} msg panel-toggle nightwatch75/file-search:panel
-      bind=SUPER,X,spawn,${lib.getExe noctalia} msg panel-toggle control-center network
-      bind=SUPER,Z,spawn,${lib.getExe noctalia} msg panel-toggle control-center bluetooth
-      bind=SUPER,C,spawn,${lib.getExe noctalia} msg panel-toggle control-center calendar
+      # Session
+      bind=SUPER,P,spawn,${p.powermenu}/bin/powermenu
+      bind=SUPER,L,spawn,${pkgs.swaylock-effects}/bin/swaylock -f
+
+      # Clipboard history, file search, network / bluetooth / notification centre
+      bind=SUPER+SHIFT,C,spawn,${p.clipboard}/bin/clipboard pick
+      bind=SUPER,F,spawn,${p.files}/bin/files
+      bind=SUPER,X,spawn_shell,${kitty} --class float-tui ${pkgs.networkmanager}/bin/nmtui
+      bind=SUPER,Z,spawn,${pkgs.blueman}/bin/blueman-manager
+      bind=SUPER,C,spawn,${pkgs.swaynotificationcenter}/bin/swaync-client -t -sw
+
+      # Volume / brightness / media keys (with on-screen display)
+      bindl=NONE,XF86AudioRaiseVolume,spawn,${osd} --output-volume raise
+      bindl=NONE,XF86AudioLowerVolume,spawn,${osd} --output-volume lower
+      bindl=NONE,XF86AudioMute,spawn,${osd} --output-volume mute-toggle
+      bindl=NONE,XF86AudioMicMute,spawn,${osd} --input-volume mute-toggle
+      bindl=NONE,XF86MonBrightnessUp,spawn,${osd} --brightness raise
+      bindl=NONE,XF86MonBrightnessDown,spawn,${osd} --brightness lower
+      bindl=NONE,XF86AudioPlay,spawn,${lib.getExe pkgs.playerctl} play-pause
+      bindl=NONE,XF86AudioNext,spawn,${lib.getExe pkgs.playerctl} next
+      bindl=NONE,XF86AudioPrev,spawn,${lib.getExe pkgs.playerctl} previous
 
       # --- Keyboard Layout / Input Method ---
       #
@@ -113,8 +154,8 @@
 
       # --- Screenshots ---
 
-      bind=SUPER+SHIFT,R,spawn,${lib.getExe noctalia} msg screenshot-fullscreen
-      bind=SUPER,R,spawn,${lib.getExe noctalia} msg screenshot-region
+      bind=SUPER+SHIFT,R,spawn,${p.screenshot}/bin/screenshot full
+      bind=SUPER,R,spawn,${p.screenshot}/bin/screenshot region
 
       # --- Window Navigation ---
 
@@ -161,9 +202,9 @@
       animation_duration_close=120
       animation_duration_focus=100
 
-      # --- Noctalia Theme ---
+      # --- Theme (rendered by matugen, see features/theme) ---
 
-      source=~/.config/mango/noctalia.conf
+      source-optional=~/.config/mango/matugen.conf
     '';
 
     mangoConfig = pkgs.writeText "mango-config.conf" rawMangoConfigText;
@@ -195,6 +236,21 @@
         dconf.enable = true;
 
         xdg.configFile."mango/config.conf".source = mangoConfig;
+
+        # Wallpaper-derived colours, sourced at the end of the mango config.
+        xdg.configFile."matugen/templates/mango.conf".text = ''
+          bordercolor=0x{{colors.outline_variant.default.hex_stripped}}66
+          focuscolor=0x{{colors.primary.default.hex_stripped}}b3
+          rootcolor=0x{{colors.surface.default.hex_stripped}}ff
+          urgentcolor=0x{{colors.error.default.hex_stripped}}ff
+        '';
+        xdg.configFile."matugen/config.toml".text = ''
+
+          [templates.mango]
+          input_path = '/home/leo/.config/matugen/templates/mango.conf'
+          output_path = '/home/leo/.config/mango/matugen.conf'
+          post_hook = '${config.programs.mango.package}/bin/mmsg dispatch reload_config || true'
+        '';
       };
     };
   };

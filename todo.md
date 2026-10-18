@@ -22,7 +22,6 @@
 [ ] use variable for username in home manager configs
 [ ] enable hardware acceleration again where possible but only disable for vms
 [ ] enable most system wide software only for user scope
-[ ] wait for noctalia to fix lock screen widget pixel positioning
 [ ] add recording ability (area and fullscreen)
 
 ## Done
@@ -31,12 +30,9 @@
 [X] install btop
 [X] add padding to the side of kitty terminal
 [X] install jetbrains mono nerd font
-[X] update noctalia shell with the command piping
 [X] learn mango shortcuts / configure them first
 [X] fix mouse cursor being upside down in mango
 [X] install yazi
-[X] switch to noctalia v5
-[X] fix workspaces not showing up properly with mangowm in noctalia
 [X] fix keybinds not working for neovim
 [X] add sops age for private key and add to github and gitlab
 [X] set the default editor to nvim
@@ -46,7 +42,7 @@
 [X] properly configure mango border color and transparency and glaze
 [X] add a theme / wallpaper switcher
 [X] finally fix firefox declarative install
-[X] theme my nixOS around noctalia
+[X] theme my nixOS around the wallpaper (matugen)
     [X] kitty
     [X] mango
     [X] gtk
@@ -67,19 +63,19 @@
 [X] set up coding environment the nix way
 [X] add clipboard manager
 [X] add fading cursor
-[X] apply glaze to all noctalia windows, panels and bar
-[X] rice noctalia properly
+[X] apply glaze to all windows, panels and bar
+[X] rice waybar and rofi properly
 [X] fix wrong hostname
 [X] install and set up a proper login screen
-[X] rice my noctalia lock screen and configure a shortcut
-[X] switch to starship and theme it with noctalia
+[X] replace the old desktop shell with matugen + waybar + rofi (launcher, power menu, wallpaper picker, file search, clipboard, notifications, lock)
+[X] rice the lock screen and configure a shortcut
+[X] switch to starship
 [X] set up shortcuts for network, file search and bluetooth
 [X] remove ssh warning during rebuilds
 [X] add the ability to screenshot
 [X] fix neovim colors not indexing red correctly
 [X] extract theming from init.nix nvim into own file
-[X] change terminal app within noctalia launcher
 [X] fully delete alacritty off my system
 [X] set up an English, Japanese and German keyboard switcher
-[X] disable keyboard layout in noctalia bar
+[X] disable keyboard layout in the bar
 [X] install and configure tmux

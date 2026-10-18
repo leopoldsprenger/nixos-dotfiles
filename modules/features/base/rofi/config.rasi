@@ -1,0 +1,21 @@
+/* Base rofi configuration. Colours come from matugen (matugen.rasi). */
+configuration {
+    modi: "drun,run,calc,emoji,filebrowser";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "kitty";
+    font: "JetBrainsMono Nerd Font 11";
+    drun-display-format: "{name}";
+    display-drun: "Apps";
+    display-run: "Run";
+    display-calc: "Calc";
+    display-emoji: "Emoji";
+    display-filebrowser: "Files";
+    matching: "fuzzy";
+    sorting-method: "fzf";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+}
+
+@theme "/home/leo/.config/rofi/launcher.rasi"

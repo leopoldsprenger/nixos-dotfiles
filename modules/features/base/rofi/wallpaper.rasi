@@ -1,0 +1,70 @@
+/* Wallpaper / wallhaven thumbnail grid. */
+@import "/home/leo/.config/rofi/matugen.rasi"
+
+* {
+    font: "JetBrainsMono Nerd Font 10";
+    background-color: transparent;
+    text-color: @on-surface;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 820px;
+    border: 1px;
+    border-color: @outline-variant;
+    border-radius: 15px;
+    background-color: @surface-a;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    spacing: 10px;
+    padding: 12px;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    spacing: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background-color: @surface-container-high;
+}
+
+prompt { text-color: @primary; }
+
+entry {
+    placeholder: "Filter…";
+    placeholder-color: @on-surface-variant;
+}
+
+listview {
+    columns: 3;
+    lines: 3;
+    flow: horizontal;
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 10px;
+}
+
+element {
+    orientation: vertical;
+    padding: 8px;
+    spacing: 6px;
+    border-radius: 10px;
+}
+
+element selected.normal {
+    background-color: @primary-container;
+    text-color: @on-primary-container;
+}
+
+element-icon {
+    size: 190px;
+    horizontal-align: 0.5;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    text-color: inherit;
+}

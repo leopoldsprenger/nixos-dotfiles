@@ -15,10 +15,10 @@
       # Funktion zur dynamischen Generierung der Konfig inklusive des richtigen Pfads
       makeQtctSettings = version: {
         Appearance = {
-          ColorScheme = "noctalia";
+          ColorScheme = "matugen";
           custom_palette = true;
           style = "Fusion";
-          color_scheme_path = "/home/leo/.config/${version}/colors/noctalia.conf";
+          color_scheme_path = "/home/leo/.config/${version}/colors/matugen.conf";
         };
         Settings = {
           StandardDialogs = "GTK3";
@@ -47,31 +47,25 @@
         QT_QPA_PLATFORMTHEME = lib.mkForce "qt6ct";
       };
 
-      # 2. Registrierung der Qt-Templates in Noctalia
-      home.file = {
-        ".config/noctalia/user-templates.toml".text = lib.mkAfter ''
+      # 2. Qt-Farbpaletten (matugen); Qt-Apps laden sie beim Start
+      xdg.configFile = {
+        "matugen/templates/qt5ct.colors".source = ./qt/qt5ct.colors;
+        "matugen/templates/qt6ct.colors".source = ./qt/qt6ct.colors;
+        "matugen/config.toml".text = ''
+
           [templates.qt6ct]
-          input_path = "~/.config/noctalia/templates/noctalia.colors"
-          output_path = "~/.config/qt6ct/colors/noctalia.conf"
+          input_path = '/home/leo/.config/matugen/templates/qt6ct.colors'
+          output_path = '/home/leo/.config/qt6ct/colors/matugen.conf'
 
           [templates.qt5ct]
-          input_path = "~/.config/noctalia/templates/noctalia.colors"
-          output_path = "~/.config/qt5ct/colors/noctalia.conf"
-        '';
-
-        # Registrierung des Dynamic Runtime Hooks für Noctalia unter MangoWM
-        ".config/noctalia/config.toml".text = lib.mkAfter ''
-          [hooks]
-          # Erzwingt das sofortige Neuladen aller Qt-Fenster zur Laufzeit via USR1-Signal
-          theme_mode_changed = "pkill -USR1 -f qt6ct || true"
+          input_path = '/home/leo/.config/matugen/templates/qt5ct.colors'
+          output_path = '/home/leo/.config/qt5ct/colors/matugen.conf'
         '';
       };
 
       # 3. Standard-Auswahl ohne doppelte Sektionen generieren
-      xdg.configFile = {
-        "qt6ct/qt6ct.conf".text = (lib.generators.toINI {}) (makeQtctSettings "qt6ct");
-        "qt5ct/qt5ct.conf".text = (lib.generators.toINI {}) (makeQtctSettings "qt5ct");
-      };
+      xdg.configFile."qt6ct/qt6ct.conf".text = (lib.generators.toINI {}) (makeQtctSettings "qt6ct");
+      xdg.configFile."qt5ct/qt5ct.conf".text = (lib.generators.toINI {}) (makeQtctSettings "qt5ct");
     };
   };
 }

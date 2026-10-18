@@ -1,0 +1,56 @@
+/* Power menu. */
+@import "/home/leo/.config/rofi/matugen.rasi"
+
+* {
+    font: "JetBrainsMono Nerd Font 12";
+    background-color: transparent;
+    text-color: @on-surface;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 300px;
+    border: 1px;
+    border-color: @outline-variant;
+    border-radius: 15px;
+    background-color: @surface-a;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    spacing: 8px;
+    padding: 12px;
+}
+
+inputbar {
+    children: [ prompt ];
+    padding: 8px 14px;
+    border-radius: 10px;
+    background-color: @surface-container-high;
+}
+
+prompt { text-color: @primary; }
+
+listview {
+    lines: 5;
+    columns: 1;
+    fixed-height: false;
+    scrollbar: false;
+    spacing: 4px;
+}
+
+element {
+    padding: 10px 14px;
+    border-radius: 10px;
+}
+
+element selected.normal {
+    background-color: @primary-container;
+    text-color: @on-primary-container;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+}
