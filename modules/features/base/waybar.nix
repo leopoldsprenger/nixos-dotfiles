@@ -1,6 +1,7 @@
-{...}: {
+{self, ...}: {
   flake.nixosModules.waybar = {
     pkgs,
+    lib,
     config,
     ...
   }: let
@@ -15,10 +16,12 @@
         "bolt": "\uf0e7", "plug": "\uf1e6",
         "bat0": "\uf244", "bat1": "\uf243", "bat2": "\uf242", "bat3": "\uf241", "bat4": "\uf240",
         "bell": "\uf0f3", "bellslash": "\uf1f7",
-        "music": "\uf001", "pause": "\uf04c", "tasks": "\uf0ae"
+        "music": "\uf001", "pause": "\uf04c"
       }
     '';
 
+    p = self.packages.${pkgs.stdenv.hostPlatform.system};
+    rofi = lib.getExe' p.rofi "rofi";
     kitty = "env LIBGL_ALWAYS_SOFTWARE=1 ${pkgs.kitty}/bin/kitty";
     swaync-client = "${pkgs.swaynotificationcenter}/bin/swaync-client";
     swayosd-client = "${pkgs.swayosd}/bin/swayosd-client";
@@ -57,14 +60,13 @@
             "backlight"
             "battery"
             "clock"
-            "custom/stride"
             "custom/notification"
           ];
 
           "custom/launcher" = {
             format = i.nix;
             tooltip = false;
-            on-click = "${pkgs.rofi}/bin/rofi -show drun";
+            on-click = "${rofi} -show drun";
             on-click-right = "powermenu";
           };
 
@@ -144,8 +146,8 @@
           };
 
           clock = {
-            format = "{:%a %d %b  %H:%M}";
-            format-alt = "{:%Y-%m-%d}";
+            format = "{%H:%M}";
+            format-alt = "{:%a %d %b}";
             tooltip-format = "<tt>{calendar}</tt>";
             calendar = {
               mode = "month";
@@ -156,12 +158,6 @@
               on-scroll-up = "shift_up";
               on-scroll-down = "shift_down";
             };
-          };
-
-          "custom/stride" = {
-            format = i.tasks;
-            tooltip-format = "Stride";
-            on-click = "${config.programs.stride.package}/bin/stride --gui";
           };
 
           "custom/notification" = {
